@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор наружного противопожарного водоснабжения (Ф1-Ф4)</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --primary: #1a3c5e;
+            --accent: #d44a2c;
+            --accent-hover: #b83a20;
+            --text: #2c3036;
+            --text-light: #5a6070;
+            --border: #dde1e6;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 6px 24px rgba(0, 0, 0, 0.10);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+            --danger: #c0392b;
+            --success: #1e7e34;
+            --warning: #e67e22;
+            --tag-bg: #e6f0fa;
+            --tag-text: #1a3c5e;
+            --result-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            font-weight: 500;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            color: #fff;
+            padding: 28px 32px;
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+            margin: 0;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Object Card */
+        .object-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 22px 26px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            transition: var(--transition);
+        }
+        .object-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .object-card .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+        .card-header .object-number {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-header .object-number .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .btn-remove {
+            background: #fff;
+            border: 1px solid #e0d0d0;
+            color: #c0392b;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .btn-remove:hover {
+            background: #fef5f5;
+            border-color: #c0392b;
+        }
+        .btn-remove:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Form grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 18px;
+        }
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            .header {
+                padding: 20px 16px;
+            }
+            .object-card {
+                padding: 16px 14px;
+            }
+            .btn-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text);
+            letter-spacing: -0.005em;
+        }
+        .form-group select,
+        .form-group input[type="number"] {
+            padding: 10px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-family: inherit;
+            font-weight: 400;
+            transition: var(--transition);
+            background: #fafbfc;
+            color: var(--text);
+            width: 100%;
+        }
+        .form-group select:focus,
+        .form-group input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 60, 94, 0.08);
+            background: #fff;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 4px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-light);
+            user-select: none;
+        }
+        .hint {
+            font-size: 0.78rem;
+            color: #888;
+            font-style: italic;
+            font-weight: 500;
+        }
+        .unit {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Buttons row */
+        .btn-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            font-family: inherit;
+            letter-spacing: -0.005em;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-add {
+            background: #fff;
+            color: var(--primary);
+            border: 2px dashed var(--border);
+        }
+        .btn-add:hover {
+            border-color: var(--primary);
+            background: #f9fafb;
+        }
+        .btn-calculate {
+            background: var(--accent);
+            color: #fff;
+            font-size: 1rem;
+            padding: 13px 32px;
+            box-shadow: 0 3px 12px rgba(212, 74, 44, 0.3);
+        }
+        .btn-calculate:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 5px 18px rgba(212, 74, 44, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-reset {
+            background: #fff;
+            color: var(--text-light);
+            border: 1.5px solid var(--border);
+        }
+        .btn-reset:hover {
+            background: #f5f6f8;
+            border-color: #bbb;
+        }
+
+        /* Results */
+        .results-section {
+            margin-top: 28px;
+            background: var(--result-bg);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .results-section h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eef1f5;
+        }
+
+        .result-details {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e6edf5;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-label {
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+        .result-value {
+            font-weight: 700;
+            font-size: 1.5rem;
+            padding: 5px 18px;
+            border-radius: 24px;
+            white-space: nowrap;
+        }
+        .result-value.standard {
+            background: #e8f5e9;
+            color: #1e7e34;
+        }
+        .result-value.non-standard {
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            font-style: normal;
+        }
+
+        .final-result {
+            padding: 18px 20px;
+            background: #ffffffdd;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            border: 1.5px solid #dde1e6;
+            margin-bottom: 10px;
+        }
+        .final-result .big-value {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+        .final-result .big-value.non-standard-final {
+            color: var(--tag-text);
+            font-size: 1.8rem;
+        }
+        .final-result .note {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Наружное противопожарное водоснабжение<br>для зданий классов функциональной пожарной опасности Ф1–Ф4</h1>
+            <p class="subtitle">Расчёт расхода воды на основании алгоритма СП 8.13130 (Таблица 2)</p>
+        </div>
+
+        <!-- Objects container -->
+        <div id="objects-container">
+            <!-- Динамически заполняется -->
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+            <button class="btn btn-add" id="btn-add" title="Добавить ещё один объект">
+                ➕ Добавить объект
+            </button>
+            <button class="btn btn-calculate" id="btn-calculate">
+                🔍 Рассчитать расход воды
+            </button>
+            <button class="btn btn-reset" id="btn-reset" title="Сбросить все объекты до одного">
+                🔄 Сбросить
+            </button>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="results-section">
+            <h2>Результаты расчёта</h2>
+            <!-- Итоговый результат (крупно, только для нескольких объектов) -->
+            <div class="final-result" id="final-result" style="display:none;">
+                <div class="note">Итоговый расход воды на НПВ (наибольшее значение):</div>
+                <div class="big-value" id="final-value"></div>
+            </div>
+            <!-- Пояснения (детали по каждому объекту) -->
+            <div class="result-details" id="results-list"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ DOM REFERENCES ============
+            const objectsContainer = document.getElementById('objects-container');
+            const btnAdd = document.getElementById('btn-add');
+            const btnCalculate = document.getElementById('btn-calculate');
+            const btnReset = document.getElementById('btn-reset');
+            const resultsSection = document.getElementById('results-section');
+            const resultsList = document.getElementById('results-list');
+            const finalResultDiv = document.getElementById('final-result');
+            const finalValueSpan = document.getElementById('final-value');
+
+            // ============ CONSTANTS ============
+            const KFPO_OPTIONS = [
+                { value: 'Ф1.1', label: 'Ф1.1 — Здания детских дошкольных учреждений, домов престарелых и инвалидов' },
+                { value: 'Ф1.2', label: 'Ф1.2 — Гостиницы, общежития, спальные корпуса' },
+                { value: 'Ф1.3', label: 'Ф1.3 — Многоквартирные жилые дома (одно- и многосекционные)' },
+                { value: 'Ф1.4', label: 'Ф1.4 — Одноквартирные жилые дома, в том числе блокированные' },
+                { value: 'Ф2', label: 'Ф2 — Зрелищные и культурно-просветительские учреждения' },
+                { value: 'Ф3', label: 'Ф3 — Здания организаций по обслуживанию населения' },
+                { value: 'Ф4', label: 'Ф4 — Учебные заведения, научные организации, административные здания' },
+            ];
+
+            const GROUP_A = ['Ф1.3', 'Ф1.4'];
+            const GROUP_B = ['Ф1.1', 'Ф1.2', 'Ф2', 'Ф3', 'Ф4'];
+
+            // ============ STATE ============
+            let objectCounter = 1;
+
+            // ============ FUNCTIONS ============
+
+            function calculateFlowRate(kfpo, floors, volume, isSmallSettlement) {
+                const isA = GROUP_A.includes(kfpo);
+                const isB = GROUP_B.includes(kfpo);
+
+                const notStandardized = { standardized: false, value: null, description: 'Не нормируется' };
+                const result = (val) => ({ standardized: true, value: val, description: `${val} л/с` });
+
+                if (!isA && !isB) return notStandardized;
+                if (floors <= 0 || volume <= 0) return notStandardized;
+
+                // Объём ≤ 1
+                if (volume <= 1) {
+                    if (isA) {
+                        if (floors > 12 && floors <= 25) return notStandardized;
+                        if (floors <= 2) return isSmallSettlement ? result(5) : result(10);
+                        if (floors <= 12) return result(10);
+                        return notStandardized;
+                    } else if (isB) {
+                        if (floors > 6 && floors <= 16) return notStandardized;
+                        if (floors <= 2) return isSmallSettlement ? result(5) : result(10);
+                        if (floors <= 6) return result(10);
+                        return notStandardized;
+                    }
+                    return notStandardized;
+                }
+
+                // 1 < Объём ≤ 5
+                if (volume <= 5) {
+                    if (isA) {
+                        if (floors <= 2) return result(10);
+                        if (floors <= 12) return result(15);
+                        if (floors <= 16) return notStandardized;
+                        return notStandardized;
+                    } else if (isB) {
+                        if (floors <= 2) return result(10);
+                        if (floors <= 6) return result(15);
+                        if (floors <= 12) return notStandardized;
+                        return notStandardized;
+                    }
+                    return notStandardized;
+                }
+
+                // 5 < Объём ≤ 25
+                if (volume <= 25) {
+                    if (isA) {
+                        if (floors <= 2) return notStandardized;
+                        if (floors <= 12) return result(15);
+                        if (floors <= 25) return result(20);
+                        return notStandardized;
+                    } else if (isB) {
+                        if (floors <= 2) return result(15);
+                        if (floors <= 6) return result(20);
+                        if (floors <= 12) return result(25);
+                        if (floors <= 16) return notStandardized;
+                        return notStandardized;
+                    }
+                    return notStandardized;
+                }
+
+                // 25 < Объём ≤ 50
+                if (volume <= 50) {
+                    if (isA) {
+                        if (floors <= 2) return notStandardized;
+                        if (floors <= 12) return result(20);
+                        if (floors <= 25) return result(25);
+                        return notStandardized;
+                    } else if (isB) {
+                        if (floors <= 2) return result(20);
+                        if (floors <= 6) return result(25);
+                        if (floors <= 16) return result(30);
+                        return notStandardized;
+                    }
+                    return notStandardized;
+                }
+
+                // 50 < Объём ≤ 150
+                if (volume <= 150) {
+                    if (isA) {
+                        if (floors <= 2) return notStandardized;
+                        if (floors <= 12) return result(25);
+                        if (floors <= 25) return result(30);
+                        return notStandardized;
+                    } else if (isB) {
+                        if (floors <= 2) return notStandardized;
+                        if (floors <= 6) return result(30);
+                        if (floors <= 16) return result(35);
+                        return notStandardized;
+                    }
+                    return notStandardized;
+                }
+
+                // 150 < Объём ≤ 200
+                if (volume <= 200) {
+                    if (isA) {
+                        if (floors > 16 && floors <= 25) return result(35);
+                        return notStandardized;
+                    } else {
+                        return notStandardized;
+                    }
+                }
+
+                return notStandardized;
+            }
+
+            function createObjectCardHTML(index) {
+                const kfpoOptionsHTML = KFPO_OPTIONS.map(opt =>
+                    `<option value="${opt.value}">${opt.label}</option>`
+                ).join('');
+
+                return `
+                <div class="object-card" data-object-index="${index}">
+                    <div class="card-header">
+                        <span class="object-number">
+                            <span class="icon">${index}</span> Объект №${index}
+                        </span>
+                        <button class="btn-remove" data-action="remove" data-index="${index}"
+                            ${index === 1 && objectCounter <= 1 ? 'disabled' : ''}>
+                            ✕ Удалить
+                        </button>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="kfpo-${index}">Класс функциональной пожарной опасности (КФПО):</label>
+                            <select id="kfpo-${index}" data-field="kfpo" data-index="${index}">
+                                ${kfpoOptionsHTML}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="floors-${index}">Количество этажей <span class="unit">(согласно СП 118.13330)</span>:</label>
+                            <input type="number" id="floors-${index}" data-field="floors" data-index="${index}"
+                                min="1" max="200" step="1" value="2" placeholder="Например: 5">
+                        </div>
+                        <div class="form-group">
+                            <label for="volume-${index}">Строительный объём <span class="unit">(тыс. м³)</span>:</label>
+                            <input type="number" id="volume-${index}" data-field="volume" data-index="${index}"
+                                min="0.01" max="9999" step="0.01" value="2.5" placeholder="Например: 3.2">
+                        </div>
+                        <div class="form-group full-width">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="settlement-${index}" data-field="settlement" data-index="${index}">
+                                <label for="settlement-${index}">
+                                    Объект расположен в населённом пункте с численностью жителей ≤ 5 тыс. чел.
+                                </label>
+                            </div>
+                            <span class="hint">(учитывается только для объектов объёмом ≤ 1 тыс. м³ и этажностью не более 2)</span>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            function renderAllObjects() {
+                const savedData = collectAllData();
+                let html = '';
+                for (let i = 1; i <= objectCounter; i++) {
+                    html += createObjectCardHTML(i);
+                }
+                objectsContainer.innerHTML = html;
+                restoreData(savedData);
+                updateRemoveButtons();
+            }
+
+            function collectAllData() {
+                const data = {};
+                const cards = objectsContainer.querySelectorAll('.object-card');
+                cards.forEach(card => {
+                    const idx = card.getAttribute('data-object-index');
+                    const kfpoEl = card.querySelector(`[data-field="kfpo"]`);
+                    const floorsEl = card.querySelector(`[data-field="floors"]`);
+                    const volumeEl = card.querySelector(`[data-field="volume"]`);
+                    const settlementEl = card.querySelector(`[data-field="settlement"]`);
+                    if (kfpoEl && floorsEl && volumeEl && settlementEl) {
+                        data[idx] = {
+                            kfpo: kfpoEl.value,
+                            floors: floorsEl.value,
+                            volume: volumeEl.value,
+                            settlement: settlementEl.checked,
+                        };
+                    }
+                });
+                return data;
+            }
+
+            function restoreData(savedData) {
+                const cards = objectsContainer.querySelectorAll('.object-card');
+                cards.forEach(card => {
+                    const idx = card.getAttribute('data-object-index');
+                    if (savedData[idx]) {
+                        const d = savedData[idx];
+                        const kfpoEl = card.querySelector(`[data-field="kfpo"]`);
+                        const floorsEl = card.querySelector(`[data-field="floors"]`);
+                        const volumeEl = card.querySelector(`[data-field="volume"]`);
+                        const settlementEl = card.querySelector(`[data-field="settlement"]`);
+                        if (kfpoEl && KFPO_OPTIONS.some(o => o.value === d.kfpo)) kfpoEl.value = d.kfpo;
+                        if (floorsEl) floorsEl.value = d.floors;
+                        if (volumeEl) volumeEl.value = d.volume;
+                        if (settlementEl) settlementEl.checked = d.settlement;
+                    }
+                });
+            }
+
+            function updateRemoveButtons() {
+                const removeButtons = objectsContainer.querySelectorAll('[data-action="remove"]');
+                const disableRemove = objectCounter <= 1;
+                removeButtons.forEach(btn => {
+                    btn.disabled = disableRemove;
+                });
+            }
+
+            function addObject() {
+                objectCounter++;
+                renderAllObjects();
+                const lastCard = objectsContainer.querySelector(`[data-object-index="${objectCounter}"]`);
+                if (lastCard) {
+                    lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function removeObject(index) {
+                if (objectCounter <= 1) return;
+                objectCounter--;
+                const savedData = collectAllData();
+                const newData = {};
+                let newIdx = 1;
+                for (let i = 1; i <= objectCounter + 1; i++) {
+                    if (i === index) continue;
+                    if (savedData[i]) {
+                        newData[newIdx] = savedData[i];
+                        newIdx++;
+                    }
+                }
+                let html = '';
+                for (let i = 1; i <= objectCounter; i++) {
+                    html += createObjectCardHTML(i);
+                }
+                objectsContainer.innerHTML = html;
+                restoreData(newData);
+                updateRemoveButtons();
+                hideResults();
+            }
+
+            function resetAll() {
+                objectCounter = 1;
+                objectsContainer.innerHTML = createObjectCardHTML(1);
+                updateRemoveButtons();
+                hideResults();
+            }
+
+            function hideResults() {
+                resultsSection.classList.remove('active');
+                resultsList.innerHTML = '';
+                finalResultDiv.style.display = 'none';
+            }
+
+            function calculateAll() {
+                const cards = objectsContainer.querySelectorAll('.object-card');
+                const allResults = [];
+
+                cards.forEach(card => {
+                    const idx = card.getAttribute('data-object-index');
+                    const kfpoEl = card.querySelector(`[data-field="kfpo"]`);
+                    const floorsEl = card.querySelector(`[data-field="floors"]`);
+                    const volumeEl = card.querySelector(`[data-field="volume"]`);
+                    const settlementEl = card.querySelector(`[data-field="settlement"]`);
+
+                    const kfpo = kfpoEl ? kfpoEl.value : '';
+                    const floors = floorsEl ? parseFloat(floorsEl.value) : NaN;
+                    const volume = volumeEl ? parseFloat(volumeEl.value) : NaN;
+                    const isSmallSettlement = settlementEl ? settlementEl.checked : false;
+
+                    let errorMsg = null;
+                    if (!kfpo) errorMsg = 'Не выбран класс ФПО';
+                    else if (isNaN(floors) || floors <= 0) errorMsg = 'Некорректное количество этажей';
+                    else if (isNaN(volume) || volume <= 0) errorMsg = 'Некорректный строительный объём';
+
+                    let calcResult;
+                    if (errorMsg) {
+                        calcResult = { standardized: false, value: null, description: `⚠️ ${errorMsg}`, isError: true };
+                    } else {
+                        calcResult = calculateFlowRate(kfpo, Math.round(floors), volume, isSmallSettlement);
+                    }
+
+                    allResults.push({
+                        index: parseInt(idx),
+                        kfpo,
+                        floors: isNaN(floors) ? '—' : Math.round(floors),
+                        volume: isNaN(volume) ? '—' : volume,
+                        isSmallSettlement,
+                        result: calcResult,
+                        errorMsg,
+                    });
+                });
+
+                displayResults(allResults);
+            }
+
+            function displayResults(allResults) {
+                resultsList.innerHTML = '';
+
+                // Строки пояснений для каждого объекта (нежирный номер)
+                allResults.forEach(r => {
+                    const res = r.result;
+                    let valueClass = '';
+                    let valueText = '';
+
+                    if (res.isError) {
+                        valueClass = 'non-standard';
+                        valueText = res.description;
+                    } else if (res.standardized) {
+                        valueClass = 'standard';
+                        valueText = res.description;
+                    } else {
+                        valueClass = 'non-standard';
+                        valueText = 'Не нормируется';
+                    }
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'result-item';
+                    itemDiv.innerHTML = `
+                        <span class="result-label">
+                            Объект №${r.index}: ${r.kfpo}, ${r.floors} эт., ${r.volume} тыс. м³
+                            ${r.isSmallSettlement ? ' (нас. пункт ≤5 тыс. чел.)' : ''}
+                        </span>
+                        <span class="result-value ${valueClass}">${valueText}</span>
+                    `;
+                    resultsList.appendChild(itemDiv);
+                });
+
+                // Итоговый блок показываем ТОЛЬКО если объектов больше одного
+                const totalObjects = allResults.length;
+                const standardizedValues = allResults
+                    .filter(r => r.result.standardized && !r.result.isError)
+                    .map(r => r.result.value);
+
+                if (totalObjects > 1) {
+                    finalResultDiv.style.display = 'block';
+                    if (standardizedValues.length > 0) {
+                        const maxVal = Math.max(...standardizedValues);
+                        finalValueSpan.textContent = `${maxVal} л/с`;
+                        finalValueSpan.className = 'big-value';
+                    } else {
+                        finalValueSpan.textContent = 'Не нормируется';
+                        finalValueSpan.className = 'big-value non-standard-final';
+                    }
+                } else {
+                    finalResultDiv.style.display = 'none';
+                }
+
+                resultsSection.classList.add('active');
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // ============ EVENT LISTENERS ============
+            btnAdd.addEventListener('click', addObject);
+            btnCalculate.addEventListener('click', calculateAll);
+            btnReset.addEventListener('click', resetAll);
+
+            objectsContainer.addEventListener('click', function(e) {
+                const removeBtn = e.target.closest('[data-action="remove"]');
+                if (removeBtn) {
+                    const index = parseInt(removeBtn.getAttribute('data-index'));
+                    if (!isNaN(index)) {
+                        removeObject(index);
+                    }
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateAll();
+                }
+            });
+
+            // ============ INITIALIZATION ============
+            function init() {
+                objectsContainer.innerHTML = createObjectCardHTML(1);
+                updateRemoveButtons();
+                hideResults();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
